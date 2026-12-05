@@ -12,7 +12,8 @@ from typing import Any, Mapping, Sequence
 os.environ.setdefault("MLFLOW_DISABLE_AGENT_HINT", "1")
 os.environ.setdefault("MLFLOW_ALLOW_FILE_STORE", "true")
 
-import mlflow
+from mlflow.entities import Metric, Param, RunTag
+from mlflow.tracking import MlflowClient
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
@@ -180,33 +181,46 @@ def _log_mlflow_run(
     artifact_paths: Sequence[Path] = (),
 ) -> str:
     resolved_uri = normalize_mlflow_uri(tracking_uri)
-    mlflow.set_tracking_uri(resolved_uri)
-    exp = mlflow.get_experiment_by_name(experiment_name)
+    client = MlflowClient(tracking_uri=resolved_uri)
+    exp = client.get_experiment_by_name(experiment_name)
     if exp is None:
         try:
             if resolved_uri.startswith("sqlite:///"):
                 db_path = Path(resolved_uri.removeprefix("sqlite:///"))
                 artifact_dir = (db_path.parent / "mlartifacts").resolve()
                 artifact_dir.mkdir(parents=True, exist_ok=True)
-                mlflow.create_experiment(
+                exp_id = client.create_experiment(
                     experiment_name, artifact_location=artifact_dir.as_uri()
                 )
             else:
-                mlflow.create_experiment(experiment_name)
+                exp_id = client.create_experiment(experiment_name)
         except Exception:
-            pass
-    mlflow.set_experiment(experiment_name)
-    with mlflow.start_run(run_name=run_name) as run:
-        mlflow.log_params(dict(params))
-        numeric_metrics = {
-            k: float(v) for k, v in metrics.items() if isinstance(v, (int, float))
-        }
-        mlflow.log_metrics(numeric_metrics)
-        mlflow.set_tags(dict(tags))
+            exp = client.get_experiment_by_name(experiment_name)
+            assert exp is not None
+            exp_id = exp.experiment_id
+    else:
+        exp_id = exp.experiment_id
+
+    run_tags = {**dict(tags), "mlflow.runName": run_name}
+    run = client.create_run(experiment_id=exp_id, tags=run_tags)
+    run_id = run.info.run_id
+    try:
+        param_objs = [Param(str(k), str(v)) for k, v in params.items()]
+        metric_objs = [
+            Metric(str(k), float(v), timestamp=int(run.info.start_time), step=0)
+            for k, v in metrics.items()
+            if isinstance(v, (int, float))
+        ]
+        tag_objs = [RunTag(str(k), str(v)) for k, v in run_tags.items()]
+        client.log_batch(run_id, metrics=metric_objs, params=param_objs, tags=tag_objs)
         for path in artifact_paths:
             if path.exists():
-                mlflow.log_artifact(str(path))
-        return run.info.run_id
+                client.log_artifact(run_id, str(path))
+        client.set_terminated(run_id, status="FINISHED")
+    except Exception:
+        client.set_terminated(run_id, status="FAILED")
+        raise
+    return run_id
 
 
 def train_and_select(
@@ -394,22 +408,26 @@ def export_mlflow_summary(
     experiment_name: str = "nvda-market-intelligence",
 ) -> list[dict[str, Any]]:
     """Export MLflow run records to JSON for git-tracked provenance."""
-    mlflow.set_tracking_uri(normalize_mlflow_uri(tracking_uri))
-    exp = mlflow.get_experiment_by_name(experiment_name)
+    client = MlflowClient(tracking_uri=normalize_mlflow_uri(tracking_uri))
+    exp = client.get_experiment_by_name(experiment_name)
     if exp is None:
         return []
-    runs = mlflow.search_runs(experiment_ids=[exp.experiment_id], order_by=["start_time ASC"])
+    runs = client.search_runs(
+        experiment_ids=[exp.experiment_id], order_by=["attributes.start_time ASC"]
+    )
     records: list[dict[str, Any]] = []
-    for _, row in runs.iterrows():
-        params = {k.replace("params.", ""): row[k] for k in row.index if k.startswith("params.") and pd.notna(row[k])}
-        metrics = {k.replace("metrics.", ""): float(row[k]) for k in row.index if k.startswith("metrics.") and pd.notna(row[k])}
-        tags = {k.replace("tags.", ""): row[k] for k in row.index if k.startswith("tags.") and pd.notna(row[k]) and not k.startswith("tags.mlflow.")}
+    for run in runs:
+        tags = {
+            k: v
+            for k, v in run.data.tags.items()
+            if not k.startswith("mlflow.")
+        }
         records.append(
             {
-                "run_id": row["run_id"],
-                "status": row["status"],
-                "params": params,
-                "metrics": metrics,
+                "run_id": run.info.run_id,
+                "status": run.info.status,
+                "params": dict(run.data.params),
+                "metrics": {k: float(v) for k, v in run.data.metrics.items()},
                 "tags": tags,
             }
         )

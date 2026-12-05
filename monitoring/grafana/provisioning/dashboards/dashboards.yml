@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "NVDA Operational Dashboards"
+    orgId: 1
+    folder: "NVDA Market Intelligence"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    options:
+      path: /var/lib/grafana/dashboards

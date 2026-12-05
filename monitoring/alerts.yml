@@ -1,0 +1,32 @@
+groups:
+  - name: nvda_operational_alerts
+    rules:
+      - alert: NvdaDriftDetected
+        expr: nvda_drift_detected == 1
+        for: 5s
+        labels:
+          severity: warning
+          service: nvda-market-intelligence
+        annotations:
+          summary: "NVDA distribution or bias drift detected"
+          description: "nvda_drift_detected is 1 (latest statistic={{ $value }}); autonomous retraining triggered."
+
+      - alert: NvdaDataValidationFailure
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        for: 0s
+        labels:
+          severity: critical
+          service: nvda-market-intelligence
+        annotations:
+          summary: "NVDA OHLCV data validation failure"
+          description: "Malformed or invalid market bars detected in snapshot ({{ $value }} failures in last 5m)."
+
+      - alert: NvdaSubmissionFailure
+        expr: increase(nvda_submission_failures_total[5m]) > 0
+        for: 5s
+        labels:
+          severity: critical
+          service: nvda-market-intelligence
+        annotations:
+          summary: "NVDA central prediction submission failure"
+          description: "One or more central prediction POST attempts failed in the last 5m."

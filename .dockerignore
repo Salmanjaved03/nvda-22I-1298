@@ -1,0 +1,10 @@
+.git
+.venv
+venv
+__pycache__
+.pytest_cache
+.env
+*.db
+mlruns
+all_stocks_5yr.csv
+evidence/runtime
