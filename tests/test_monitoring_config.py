@@ -18,7 +18,7 @@ def test_prometheus_and_alert_rules_reference_real_metrics():
     alerts_cfg = yaml.safe_load(Path("monitoring/alerts.yml").read_text(encoding="utf-8"))
     rules = alerts_cfg["groups"][0]["rules"]
     alert_names = {r["alert"] for r in rules}
-    assert {"NvdaDriftDetected", "NvdaDataValidationFailure", "NvdaSubmissionFailure"} <= alert_names
+    assert {"NvdaAppDown", "NvdaDriftDetected", "NvdaDataValidationFailure", "NvdaSubmissionFailure"} <= alert_names
 
     metrics_text = render_metrics_bytes().decode("utf-8")
     for metric in (

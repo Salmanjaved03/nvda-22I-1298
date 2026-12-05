@@ -1,6 +1,16 @@
 groups:
   - name: nvda_operational_alerts
     rules:
+      - alert: NvdaAppDown
+        expr: (up{job="nvda-app"} == 0) or absent(up{job="nvda-app"})
+        for: 15s
+        labels:
+          severity: critical
+          service: nvda-market-intelligence
+        annotations:
+          summary: "NVDA Market Intelligence app is down"
+          description: "Prometheus cannot scrape app:8000/metrics (up == 0 or metric is absent for >15s)."
+
       - alert: NvdaDriftDetected
         expr: nvda_drift_detected == 1
         for: 5s
