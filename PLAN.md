@@ -98,3 +98,4 @@ Instructor Central API (Replay only)
 
 ## 6. Plan Evolution Log
 - **Initial (Module 0):** Established baseline architecture, dataset normalization strategy for `all_stocks_5yr.csv`, and Brier-calibrated ML + non-blocking evidence design.
+- **Module 1 Update:** Set `ROLL_NO=22I-1298` (repo `Salmanjaved03/nvda-22I-1298`). Implemented strict OHLCV validation + canonical SHA-256 + authoritative snapshot merging in `src/data/validate.py` and `src/data/ingest.py`. Configured local portable DVC remote (`dvc_store/`) and versioned two snapshots (`data-v1`: 1,107 rows through `2017-06-30`; `data-v2`: 1,259 rows through `2018-02-07`).

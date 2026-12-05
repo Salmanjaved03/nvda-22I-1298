@@ -1,6 +1,6 @@
 {
   "dataset": "data/nvda.csv",
-  "dvc_remote": "localstore (./dvc_store)",
+  "dvc_remote": "localstore (../dvc_store)",
   "snapshots": [
     {
       "version": "data-v1",
@@ -10,6 +10,15 @@
       "canonical_data_sha256": "f4404ca2b68f25ca9bd912e40929be66902e9775da28a74a7da9012fd93cffab",
       "dvc_md5": "42fc84ad55696bac44c002a8c24099b0",
       "size_bytes": 48244
+    },
+    {
+      "version": "data-v2",
+      "rows": 1259,
+      "start_date": "2013-02-08",
+      "end_date": "2018-02-07",
+      "canonical_data_sha256": "6037638e0fd9636d2809a520d76f0d87f249b85ff44acbd8",
+      "dvc_md5": "42b763422347afac23e5491c4f9b03a7",
+      "size_bytes": 55415
     }
   ]
 }
