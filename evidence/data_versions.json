@@ -1,0 +1,15 @@
+{
+  "dataset": "data/nvda.csv",
+  "dvc_remote": "localstore (./dvc_store)",
+  "snapshots": [
+    {
+      "version": "data-v1",
+      "rows": 1107,
+      "start_date": "2013-02-08",
+      "end_date": "2017-06-30",
+      "canonical_data_sha256": "f4404ca2b68f25ca9bd912e40929be66902e9775da28a74a7da9012fd93cffab",
+      "dvc_md5": "42fc84ad55696bac44c002a8c24099b0",
+      "size_bytes": 48244
+    }
+  ]
+}
