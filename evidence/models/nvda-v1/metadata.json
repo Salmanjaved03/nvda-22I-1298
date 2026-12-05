@@ -1,0 +1,36 @@
+{
+  "artifact_path": "evidence/models/nvda-v1/model.joblib",
+  "data_sha256": "f4404ca2b68f25ca9bd912e40929be66902e9775da28a74a7da9012fd93cffab",
+  "metrics": {
+    "holdout": {
+      "accuracy": 0.525,
+      "balanced_accuracy": 0.493304,
+      "baseline_brier_score": 0.25694,
+      "brier_score": 0.24639,
+      "brier_skill_score": 0.041058,
+      "log_loss": 0.68563,
+      "n_samples": 120,
+      "positive_rate": 0.533333,
+      "prob_mean": 0.556413,
+      "prob_std": 0.036531
+    },
+    "incumbent_holdout": null,
+    "walk_forward_oof": {
+      "accuracy": 0.530387,
+      "balanced_accuracy": 0.52151,
+      "baseline_brier_score": 0.252327,
+      "brier_score": 0.249954,
+      "brier_skill_score": 0.009402,
+      "log_loss": 0.693508,
+      "n_samples": 905,
+      "positive_rate": 0.544751,
+      "prob_mean": 0.521796,
+      "prob_std": 0.05997
+    }
+  },
+  "mlflow_run_id": null,
+  "model_family": "logreg_c005",
+  "model_sha256": "5f81be068ff98578f70d225b14424bafb052d7b1f98f95d960efcfb09089bd15",
+  "model_version": "nvda-v1",
+  "trained_through": "2017-06-30"
+}

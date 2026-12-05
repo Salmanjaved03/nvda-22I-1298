@@ -90,7 +90,7 @@ class Settings:
         evidence_path = Path(os.environ.get("EVIDENCE_PATH", "/evidence"))
         dataset_path = Path(os.environ.get("DATASET_PATH", "/data/nvda.csv"))
         mlflow_tracking_uri = os.environ.get(
-            "MLFLOW_TRACKING_URI", f"file://{(evidence_path / 'mlruns').as_posix()}"
+            "MLFLOW_TRACKING_URI", f"sqlite:///{(evidence_path / 'mlflow.db').as_posix()}"
         )
         model_dir = Path(os.environ.get("MODEL_DIR", str(evidence_path / "models")))
         log_level = os.environ.get("LOG_LEVEL", "INFO").strip().upper()

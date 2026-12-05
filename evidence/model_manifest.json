@@ -1,0 +1,48 @@
+{
+  "artifact_path": "evidence/models/nvda-v2/model.joblib",
+  "data_sha256": "6037638e0fd9636d2809a520d7210c8c74c55f47d76f0d87f249b85ff44acbd8",
+  "data_version": "data-v2",
+  "metrics": {
+    "holdout": {
+      "accuracy": 0.566667,
+      "balanced_accuracy": 0.508571,
+      "baseline_brier_score": 0.248299,
+      "brier_score": 0.245184,
+      "brier_skill_score": 0.012542,
+      "log_loss": 0.683394,
+      "n_samples": 120,
+      "positive_rate": 0.583333,
+      "prob_mean": 0.536769,
+      "prob_std": 0.035811
+    },
+    "incumbent_holdout": {
+      "accuracy": 0.575,
+      "balanced_accuracy": 0.51,
+      "baseline_brier_score": 0.248299,
+      "brier_score": 0.2458,
+      "brier_skill_score": 0.010061,
+      "log_loss": 0.68469,
+      "n_samples": 120,
+      "positive_rate": 0.583333,
+      "prob_mean": 0.535463,
+      "prob_std": 0.03372
+    },
+    "walk_forward_oof": {
+      "accuracy": 0.525243,
+      "balanced_accuracy": 0.509401,
+      "baseline_brier_score": 0.251408,
+      "brier_score": 0.250012,
+      "brier_skill_score": 0.005555,
+      "log_loss": 0.693716,
+      "n_samples": 1030,
+      "positive_rate": 0.548544,
+      "prob_mean": 0.520229,
+      "prob_std": 0.054827
+    }
+  },
+  "mlflow_run_id": "436735d1323943e19251e019e73b6500",
+  "model_family": "logreg_c005",
+  "model_sha256": "343be0c813b780d835849d47a03ad3fbd21c83ea29958d4021230ae4b6800702",
+  "model_version": "nvda-v2",
+  "trained_through": "2018-02-07"
+}
