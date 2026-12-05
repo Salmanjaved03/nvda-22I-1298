@@ -20,9 +20,10 @@ COPY tests ./tests
 COPY data ./data
 COPY .dvc ./.dvc
 COPY dvc_store ./dvc_store
-COPY evidence/models ./evidence/models
-COPY evidence/model_manifest.json ./evidence/model_manifest.json
-COPY evidence/data_versions.json ./evidence/data_versions.json
+COPY monitoring ./monitoring
+COPY .github ./.github
+COPY evidence ./evidence
+COPY PLAN.md DECISIONS.md compose.yaml challenge.md prompts.jsonl submission.json ./
 
 RUN mkdir -p /evidence
 

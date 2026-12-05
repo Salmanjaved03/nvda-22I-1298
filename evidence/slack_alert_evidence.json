@@ -1,0 +1,34 @@
+{
+  "verified_at_utc": "2026-12-05T07:18:07Z",
+  "roll_no": "22I-1298",
+  "compose_services": [
+    "nvda-app (healthy)",
+    "nvda-prometheus",
+    "nvda-alertmanager",
+    "nvda-grafana"
+  ],
+  "prometheus_target": {
+    "job": "nvda-app",
+    "scrapeUrl": "http://app:8000/metrics",
+    "health": "up"
+  },
+  "firing_alert": {
+    "alertname": "NvdaDriftDetected",
+    "state": "firing",
+    "activeAt": "2026-12-05T07:17:49.86418999Z",
+    "fingerprint": "b6717183221b7c3c",
+    "receiver": "slack-notifications",
+    "summary": "NVDA distribution or bias drift detected",
+    "description": "nvda_drift_detected is 1 (latest statistic=1); autonomous retraining triggered."
+  },
+  "alertmanager_delivery": {
+    "webhook_url": "[REDACTED]",
+    "config_log": "Alertmanager configured with SLACK_WEBHOOK_URL from environment.",
+    "alertmanager_notifications_total_slack": 1,
+    "alertmanager_notifications_failed_total_slack": 0
+  },
+  "grafana_health": {
+    "database": "ok",
+    "version": "11.2.2"
+  }
+}
