@@ -1,0 +1,43 @@
+# Secrets and environment overrides
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*secret*
+*credentials*
+monitoring/alertmanager/alertmanager.yml
+
+# Python & testing
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.Python
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Raw multi-stock archive (extracted NVDA data is tracked via DVC under data/)
+all_stocks_5yr.csv
+
+# DVC transient local cache (reproducible local remote stored separately)
+.dvc/tmp/
+.dvc/cache/
+
+# Runtime / transient state
+mlruns/
+*.db
+*.db-wal
+*.db-shm
+evidence/runtime/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
