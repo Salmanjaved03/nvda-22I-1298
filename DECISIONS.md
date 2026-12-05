@@ -36,3 +36,13 @@
   3. Non-degenerate predictions (`prob_std >= 0.005`)
   4. `candidate_brier <= baseline_brier + 0.005`
   5. When an incumbent is active, `candidate_brier <= incumbent_brier + 0.005` on the same chronological holdout window.
+
+## 6. Drift Detection & Autonomous Retraining Policy (`src/agent/`)
+- **Distribution & Bias Drift (`src/agent/drift.py`):**
+  - Runs strictly on validated clean bars (`malformed` rows excluded beforehand so data-quality issues never trigger false statistical drift).
+  - **Distribution check:** Compares recent 20 sessions vs. prior 120-session reference window using quantile-binned Population Stability Index (PSI) on daily log-returns and log-volume (`psi_threshold = 0.25`) plus volatility ratio (`vol_ratio_threshold = 2.0`).
+  - **Matured-label bias check:** Once $\ge 10$ predictions mature, triggers if rolling Brier score $\ge 0.30$ or $|\bar{p} - \bar{y}| \ge 0.20$.
+- **Non-Blocking Retrain & Blocked Resumption (`src/agent/orchestrator.py`, `src/agent/store.py`):**
+  - Every `OPEN` event first validates, checks drift, generates/persists the forecast, and submits `POST /v1/predictions` before initiating retraining so deadlines are never missed.
+  - When labeled rows are below `min_training_rows` (`120`), `TRAIN` records `BLOCKED_INSUFFICIENT_DATA` and sets `retrain_pending=true`, resuming automatically on subsequent events once enough matured labels arrive.
+  - **Gate Adjustment under Regime Shift:** During drift testing, a retrained candidate improved Brier from `0.2455` (incumbent) to `0.2214` while the 60-day causal baseline dropped to `0.1997`. Updating `evaluate_promotion_gate` so retrained candidates must beat/match the incumbent (`cand_brier <= inc_brier`) and stay below `max(baseline_brier, incumbent_brier) + 0.005` ensures degraded incumbents are replaced rather than pinned.

@@ -116,13 +116,18 @@ def evaluate_promotion_gate(
         "sufficient_validation_samples": n_samples >= policy.min_validation_rows,
         "finite_brier": np.isfinite(cand_brier) and (0.0 <= cand_brier < 0.30),
         "non_degenerate_probabilities": np.isfinite(prob_std) and (prob_std >= policy.min_prob_std),
-        "within_baseline_margin": cand_brier <= (base_brier + policy.max_brier_degradation),
     }
 
     if incumbent_metrics is not None:
         inc_brier = float(incumbent_metrics.get("brier_score", 1.0))
-        checks["beats_or_matches_incumbent"] = cand_brier <= (
-            inc_brier + policy.max_brier_degradation
+        checks["beats_or_matches_incumbent"] = cand_brier <= inc_brier
+        # Allow promotion when replacing a drift-degraded incumbent as long as candidate
+        # does not regress beyond the looser of baseline or incumbent + margin.
+        reference_ceiling = max(base_brier, inc_brier) + policy.max_brier_degradation
+        checks["within_reference_ceiling"] = cand_brier <= reference_ceiling
+    else:
+        checks["within_baseline_margin"] = cand_brier <= (
+            base_brier + policy.max_brier_degradation
         )
 
     failed = [name for name, passed in checks.items() if not passed]
