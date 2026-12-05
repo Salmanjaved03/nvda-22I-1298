@@ -54,7 +54,27 @@ docker compose logs -f app
 docker compose down
 ```
 
-### 3. Train and Test Commands
+### 3. Public Read-Only API on a Remote VM
+To keep the API online when your local computer is off, deploy the Compose stack on a remote VM. A free-tier Oracle Cloud Ubuntu VM (Ampere A1, where available) is suitable. Configure its firewall to allow SSH only; the app, Prometheus, Alertmanager, and Grafana ports remain bound to localhost. Provision an SSH key in Oracle and connect to the VM, then run:
+```bash
+sudo apt-get update
+sudo apt-get install -y git python3-venv python3-pip docker.io docker-compose-v2
+sudo systemctl enable --now docker
+sudo git clone https://github.com/Salmanjaved03/nvda-22I-1298.git /opt/nvda-22I-1298
+cd /opt/nvda-22I-1298
+sudo python3 -m venv /opt/dvc-venv
+sudo /opt/dvc-venv/bin/pip install 'dvc>=3.50,<4'
+sudo /opt/dvc-venv/bin/dvc pull
+sudo cp .env.example .env
+sudo docker compose --profile public up --build -d
+sudo docker compose logs -f cloudflared
+```
+Share the `https://*.trycloudflare.com` URL shown in the logs. Only `GET /health`, `/ready`, `/prediction/latest`, and `/agent/status` are exposed; other paths and methods are rejected. The public endpoint continues while the remote VM and its Docker services are running, regardless of your local Docker Desktop. Cloudflare Quick Tunnels are temporary and provide no uptime guarantee; the URL can change after the tunnel restarts. Stop public access on the VM with:
+```bash
+sudo docker compose --profile public stop cloudflared public-api
+```
+
+### 4. Train and Test Commands
 - **Run all tests (inside container or locally):**
   ```bash
   make test
