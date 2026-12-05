@@ -183,13 +183,18 @@ def _log_mlflow_run(
     mlflow.set_tracking_uri(resolved_uri)
     exp = mlflow.get_experiment_by_name(experiment_name)
     if exp is None:
-        if resolved_uri.startswith("sqlite:///"):
-            db_path = Path(resolved_uri.removeprefix("sqlite:///"))
-            artifact_dir = (db_path.parent / "mlartifacts").resolve()
-            artifact_dir.mkdir(parents=True, exist_ok=True)
-            mlflow.create_experiment(experiment_name, artifact_location=artifact_dir.as_uri())
-        else:
-            mlflow.create_experiment(experiment_name)
+        try:
+            if resolved_uri.startswith("sqlite:///"):
+                db_path = Path(resolved_uri.removeprefix("sqlite:///"))
+                artifact_dir = (db_path.parent / "mlartifacts").resolve()
+                artifact_dir.mkdir(parents=True, exist_ok=True)
+                mlflow.create_experiment(
+                    experiment_name, artifact_location=artifact_dir.as_uri()
+                )
+            else:
+                mlflow.create_experiment(experiment_name)
+        except Exception:
+            pass
     mlflow.set_experiment(experiment_name)
     with mlflow.start_run(run_name=run_name) as run:
         mlflow.log_params(dict(params))
